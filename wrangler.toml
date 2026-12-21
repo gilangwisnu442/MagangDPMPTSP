@@ -1,12 +1,12 @@
-name = "magang-dpmptsp-banyumas"
-compatibility_date = "2026-04-01"
-pages_build_output_dir = "."
+name = "magangdpmptsp"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "magang_dpmptsp_db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
-
-[[r2_buckets]]
-binding = "DOCS_BUCKET"
-bucket_name = "magang-dpmptsp-docs"
+database_name = "magang-dpmptsp-db"
+database_id = "39024995-f8b6-48e0-a900-77df24f1e5c6"
