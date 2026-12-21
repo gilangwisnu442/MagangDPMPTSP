@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Status &amp; Pre-Test Magang - DPMPTSP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand" aria-label="Beranda">
+      <img class="logo-img" data-logo-instansi src="assets/logo-dpmptsp.png" alt="Logo DPMPTSP" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="logo" style="display:none">D</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
+    <ul id="menu">
+      <li><a href="index.html">Beranda</a></li>
+      <li><a href="index.html#alur">Alur</a></li>
+      <li><a href="index.html#flowchart-seleksi">Flowchart</a></li>
+      <li><a href="index.html#faq">FAQ</a></li>
+      <li><a href="status.html" class="aktif">Cek Status</a></li>
+      <li><a href="daftar.html" class="cta">Daftar Magang</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="hero" style="padding:56px 0 64px">
+  <div class="wrap">
+    <h1 style="font-size:clamp(26px,4vw,40px)">CEK STATUS &amp; <span>PRE-TEST</span></h1>
+    <p style="margin:12px auto 0;font-size:15.5px">Pantau status pendaftaran, kerjakan Pre-Test Magang / PKL (20 soal, 20 menit), lihat nilai langsung, serta buka/unduh Sertifikat &amp; Surat Keterangan Selesai Magang.</p>
+  </div>
+</section>
+
+<main class="halaman" style="padding-top:32px">
+  <div class="wrap" style="max-width:860px">
+
+    <div class="panel">
+      <div class="panel-kepala"><h2>Masukkan Kode Pendaftaran</h2><p>Gunakan kode unik individu (1 anak 1 kode) yang Anda peroleh setelah mengirim formulir.</p></div>
+      <div class="panel-isi">
+        <form id="form-kode" style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="kode" placeholder="Contoh: MGN-2612-AB3XK" style="flex:1;min-width:220px;text-transform:uppercase;letter-spacing:1px;font-weight:700" autocomplete="off">
+          <button class="btn btn-merah" type="submit" id="cari">Cek Status</button>
+        </form>
+        <div id="galat" class="alert alert-err hidden" style="margin-top:14px"></div>
+
+        <div class="lupa-kode-wrap">
+          <button type="button" class="lupa-kode-toggle" id="toggle-lupa-kode">Lupa menyalin kode pendaftaran? Pulihkan kode secara mandiri di sini</button>
+          <div class="lupa-kode-panel hidden" id="panel-lupa-kode">
+            <p style="font-size:13.5px;color:var(--teks);margin-bottom:10px">Masukkan <b>Nama Lengkap</b> dan <b>NIM / NIS</b> yang digunakan saat mendaftar untuk menampilkan kembali kode pendaftaran Anda.</p>
+            <form id="form-pulihkan" class="baris" style="align-items:end">
+              <div class="field" style="margin-bottom:0">
+                <label>Nama Lengkap Terdaftar</label>
+                <input type="text" id="pulih-nama" placeholder="Masukkan nama lengkap" required>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>NIM / NIS Terdaftar</label>
+                <input type="text" id="pulih-nim" placeholder="Masukkan NIM / NIS" required>
+              </div>
+              <div style="grid-column:1/-1;margin-top:4px">
+                <button type="submit" class="btn btn-kuning btn-kecil" id="btn-pulihkan">Temukan Kode Pendaftaran</button>
+              </div>
+            </form>
+            <div id="pulih-hasil" class="hidden" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="hasil" style="margin-top:22px">
+      <div class="panel-isi">
+        <div class="bukti-kop only-print" style="margin-bottom:16px">
+          <img data-logo-instansi src="assets/logo-dpmptsp.png" alt="Logo DPMPTSP" onerror="this.style.display='none'">
+          <div>
+            <strong data-nama-instansi>DPMPTSP Kabupaten Banyumas</strong>
+            <span>Bukti Pendaftaran &amp; Ringkasan Status Magang</span>
+            <small>Jl. Jend. Soedirman No. 540, Tipar, Purwanegara, Kec. Purwokerto Timur, Kab. Banyumas 53116</small>
+          </div>
+        </div>
+        <div class="hasil-status">
+          <small style="color:var(--abu);font-weight:700">KODE <span id="h-kode"></span> <span id="h-rombongan" style="margin-left:6px"></span></small>
+          <div class="besar" id="h-badge"></div>
+          <p id="h-arti" style="color:var(--abu);max-width:580px;margin:6px auto 0"></p>
+          <div class="no-print" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="btn btn-kuning btn-kecil" id="btn-buka-pretest">Kerjakan Pre-Test Magang / PKL</button>
+            <button type="button" class="btn btn-hijau btn-kecil" id="cetak-bukti-status">Cetak / Unduh Bukti Pendaftaran (PDF)</button>
+          </div>
+        </div>
+
+        <!-- BLOK NILAI PRE-TEST LANGSUNG DI LAMAN PENDAFTAR -->
+        <div id="blok-nilai-pretest" class="pretest-result-box hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <h3 style="color:var(--merah-tua);font-size:17px">Hasil Pre-Test Magang / PKL</h3>
+              <p id="pretest-ringkas-teks" style="font-size:13.5px;color:var(--abu)"></p>
+            </div>
+            <div class="nilai-badge-besar" id="h-nilai-pretest">0%</div>
+          </div>
+          <div id="pretest-alert-tolak" class="alert alert-err hidden" style="margin-top:12px;margin-bottom:0">
+            <b>Otomatis Ditolak:</b> Nilai Pre-Test Anda di bawah batas minimum <b>65% (&lt; 65%)</b>, sehingga sistem secara otomatis menetapkan status <b>Ditolak</b>.
+          </div>
+          <div id="pretest-alert-review" class="alert alert-ok hidden" style="margin-top:12px;margin-bottom:0">
+            <b>Memenuhi Ambang Minimum (&ge; 65%):</b> Nilai Pre-Test Anda memenuhi standar kelolosan dan saat ini sedang <b>Ditinjau Admin</b>.
+          </div>
+        </div>
+
+        <!-- BLOK PENGERJAAN PRE-TEST (20 SOAL PILIHAN GANDA, 20-30 MENIT, 1X KESEMPATAN) -->
+        <div id="blok-kerjakan-pretest" class="pretest-box hidden">
+          <div class="pretest-header">
+            <div>
+              <h3>Pre-Test Magang / PKL (20 Soal Pilihan Ganda)</h3>
+              <p style="font-size:13px;color:var(--abu)">Durasi pengerjaan <b>20 menit</b>. Klik <b>Mulai Pre-Test</b> untuk memunculkan 20 soal sekaligus menjalankan waktu. Jawaban otomatis tersubmit saat waktu habis.</p>
+            </div>
+            <div class="timer-pill" id="pretest-timer">20:00</div>
+          </div>
+
+          <div id="pretest-setup-bar" class="baris" style="margin-bottom:14px;align-items:end">
+            <div class="field" style="margin-bottom:0">
+              <label>Durasi Pengerjaan (Tetap)</label>
+              <select id="durasi-pretest" disabled><option value="20" selected>20 Menit</option></select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:2px">
+              <button type="button" class="btn btn-merah btn-kecil" id="btn-mulai-pretest">Mulai Pre-Test &amp; Jalankan Waktu</button>
+              <button type="button" class="btn btn-abu btn-kecil" id="btn-batal-pretest-awal">Batal</button>
+            </div>
+          </div>
+
+          <div id="pretest-info-siap" class="alert alert-info" style="margin-bottom:0">
+            <b>Siap Mengerjakan?</b> Soal pilihan ganda belum ditampilkan sebelum Anda menekan tombol <b>Mulai Pre-Test &amp; Jalankan Waktu</b>. Setelah dimulai, hitung mundur berjalan dan tidak dapat diulang (1 peserta = 1 kali pre-test).
+          </div>
+
+          <div id="pretest-galat" class="alert alert-err hidden" style="margin-top:12px"></div>
+          <form id="form-pretest" class="hidden" novalidate style="margin-top:14px">
+            <div id="daftar-soal-pretest"></div>
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-hijau" id="btn-kirim-pretest">Kumpulkan Jawaban Pre-Test</button>
+              <button type="button" class="btn btn-abu btn-kecil" id="btn-batal-pretest">Tutup Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- DOKUMEN KELULUSAN (SERTIFIKAT PDF & SURAT KETERANGAN SELESAI MAGANG) -->
+        <div id="blok-kelulusan" class="kelulusan-box hidden">
+          <h3>Sertifikat, Penilaian &amp; Surat Keterangan Selesai Magang</h3>
+          <p id="no-sks-info" style="font-size:13.5px;margin-bottom:12px;color:#1d4725;font-weight:700"></p>
+          <ul class="dok-list" id="h-kelulusan"></ul>
+        </div>
+
+        <div id="blok-perbaikan" class="kotak-perbaikan hidden">
+          <h3>Admin meminta perbaikan</h3>
+          <p style="font-size:14px;margin-bottom:12px">Unggah dokumen yang diperbaiki (maks. <span data-maks-mb>10</span> MB per file) lalu kirim.</p>
+          <form id="form-perbaikan" novalidate>
+            <div class="field"><label>Jenis dokumen yang diperbarui</label><select id="p-jenis"></select></div>
+            <div class="field"><label>File baru</label><input type="file" id="p-file" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="field"><label>Pesan untuk admin (opsional)</label><textarea id="p-pesan" placeholder="Contoh: Surat pengantar sudah ditandatangani, mohon dicek kembali."></textarea></div>
+            <div id="p-galat" class="alert alert-err hidden"></div>
+            <button class="btn btn-hijau" type="submit" id="p-kirim">Kirim Perbaikan</button>
+          </form>
+        </div>
+
+        <h3 class="sub">Ringkasan Pendaftaran</h3>
+        <dl class="ringkas" id="h-ringkas"></dl>
+
+        
+        <!-- UPLOAD LAPORAN MAGANG (MBKM / MANDIRI) -->
+        <div id="blok-upload-laporan" class="panel hidden" style="margin:18px 0;border:1px solid var(--garis)">
+          <div class="panel-kepala" style="padding:14px 16px">
+            <h3 style="margin:0;font-size:16px">Upload Laporan Magang (MBKM / Mandiri)</h3>
+            <p style="font-size:13px;color:var(--abu);margin:4px 0 0">Unggah laporan akhir magang dalam format PDF (maks. <span data-maks-mb>10</span> MB).</p>
+          </div>
+          <div class="panel-isi" style="padding:14px 16px">
+            <div id="laporan-galat" class="alert alert-err hidden"></div>
+            <div id="laporan-sukses" class="alert alert-ok hidden"></div>
+            <form id="form-laporan-magang" novalidate>
+              <div class="baris" style="align-items:end">
+                <div class="field" style="flex:1;min-width:180px">
+                  <label>Kategori Laporan Magang <em>*</em></label>
+                  <select id="lap-kategori" required>
+                    <option value="MBKM">Laporan Magang MBKM</option>
+                    <option value="Mandiri">Laporan Magang Mandiri</option>
+                  </select>
+                </div>
+                <div class="field" style="flex:2;min-width:220px">
+                  <label>File Laporan Magang (PDF) <em>*</em></label>
+                  <input type="file" id="lap-file" accept=".pdf,application/pdf" required>
+                </div>
+                <div class="field">
+                  <button type="submit" class="btn btn-hijau" id="btn-kirim-laporan">Upload Laporan Magang</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <h3 class="sub">Dokumen Terkirim</h3>
+        <ul class="dok-list" id="h-dok"></ul>
+
+        <h3 class="sub">Riwayat Pesan</h3>
+        <ul class="timeline" id="h-pesan"></ul>
+      </div>
+    </div>
+
+    <div class="kontak-box" id="blok-kontak">
+      <div>
+        <h3>Kontak Person Konfirmasi Magang</h3>
+        <p id="teks-kontak">Hubungi koordinator magang untuk konfirmasi berkas dan penjadwalan.</p>
+      </div>
+      <a class="btn btn-hijau btn-kecil" id="btn-wa-kontak" href="#" target="_blank" rel="noopener">Hubungi via WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<!-- PRATINJAU & UNDUH DOKUMEN -->
+<div class="modal hidden" id="modal-dokumen" style="z-index:120">
+  <div class="modal-isi" style="width:min(960px,100%)">
+    <div class="modal-kepala">
+      <h3 id="md-judul">Pratinjau Dokumen</h3>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="button" id="md-unduh-btn" class="btn btn-hijau btn-kecil">Unduh File</button>
+        <a id="md-tab-baru" href="#" target="_blank" rel="noopener" class="btn btn-kuning btn-kecil">Buka di Tab Baru</a>
+        <button class="tutup" id="md-tutup" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+    <div class="modal-badan" id="md-badan" style="padding:16px;background:#F3EEEE">
+      <div id="md-viewer" style="width:100%;height:74vh;background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">&copy; 2026 <span data-nama-instansi></span> &middot; <a href="admin.html" style="opacity:.7">Login Admin</a></div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/status.js"></script>
+</body>
+</html>

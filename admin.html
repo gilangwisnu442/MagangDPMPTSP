@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Magang - DPMPTSP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="layar-login">
+  <header class="nav">
+    <div class="wrap">
+      <a href="index.html" class="brand" aria-label="Beranda">
+        <img class="logo-img" data-logo-instansi src="assets/logo-dpmptsp.png" alt="Logo DPMPTSP" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <span class="logo" style="display:none">D</span>
+      </a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="panel login-box">
+      <div class="panel-kepala"><h1>Login Admin</h1><p>Khusus petugas pengelola magang</p></div>
+      <div class="panel-isi">
+        <div id="l-galat" class="alert alert-err hidden"></div>
+        <form id="form-login">
+          <div class="field"><label>Password</label><input type="password" id="pw" autocomplete="current-password" required></div>
+          <button class="btn btn-merah" style="width:100%" type="submit" id="l-btn">Masuk</button>
+        </form>
+        <p style="text-align:center;margin-top:14px"><a href="index.html" style="color:var(--abu);font-size:13px">&larr; Kembali ke beranda</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="layar-admin" class="hidden">
+  <header class="admin-bar">
+    <div class="wrap">
+      <div class="brand" aria-label="Beranda">
+        <img class="logo-img" data-logo-instansi src="assets/logo-dpmptsp.png" alt="Logo DPMPTSP" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <span class="logo" style="display:none">D</span>
+        <span>Panel Admin<small data-nama-instansi></small></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="admin-notif-wrap">
+          <button type="button" class="btn btn-kuning btn-kecil btn-notif-admin" id="btn-notif-admin" aria-expanded="false">
+            <span>Notifikasi</span>
+            <span class="notif-badge-count" id="jum-notif-admin">0</span>
+          </button>
+          <div class="panel-notif-admin hidden" id="panel-notif-admin">
+            <div class="panel-notif-kepala">
+              <b>Notifikasi Admin</b>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-hijau btn-kecil" id="btn-izin-notif-os">Aktifkan Notif HP/PC</button>
+                <button type="button" class="btn btn-abu btn-kecil" id="btn-tandai-semua-dibaca">Tandai Dibaca</button>
+              </div>
+            </div>
+            <div id="status-notif-os" class="notif-os-bar">Status notif perangkat: mengecek...</div>
+            <div class="notif-daftar" id="isi-notif-admin"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-hijau btn-kecil" id="btn-buka-panduan-header">Panduan Admin</button>
+        <button class="btn btn-kuning btn-kecil" id="btn-muat">Muat Ulang</button>
+        <button class="btn btn-garis btn-kecil" id="btn-keluar">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="wrap">
+      <div class="kartu-stat" id="kartu-stat"></div>
+
+      <!-- REVISI: PENGATURAN KUOTA MAGANG (OTOMATIS DARI JUMLAH SEDANG MAGANG) -->
+      <div class="panel" style="margin:16px 0">
+        <div class="kuota-bar-admin">
+          <div class="kuota-bar-info">
+            <b class="kuota-title">Kuota Magang DPMPTSP (Otomatis)</b>
+            <div class="kuota-chips">
+              <span class="kuota-chip">Kuota Total: <b id="adm-kuota-total">30</b></span>
+              <span class="kuota-chip chip-magang">Sedang Magang: <b id="adm-sedang-magang">0</b></span>
+              <span class="kuota-chip chip-sisa">Sisa Kuota: <b id="adm-sisa-kuota">30</b> Orang</span>
+            </div>
+          </div>
+          <form id="form-edit-kuota-admin" class="kuota-form-inline">
+            <label for="input-total-kuota">Edit Kuota Total:</label>
+            <input type="number" id="input-total-kuota" min="1" value="30">
+            <button type="submit" class="btn btn-hijau btn-kecil">Simpan</button>
+          </form>
+        </div>
+      </div>
+
+
+
+
+      <div class="menu-admin">
+        <div class="menu-admin-tabs">
+          <button class="tab-a aktif" data-tab="semua">Semua Data</button>
+          <button class="tab-a" data-tab="kotak">Kotak Masuk <span class="jum" id="jum-kotak">0</span></button>
+          <button class="tab-a" data-tab="ranking">Ranking Pre-Test</button>
+          <button class="tab-a" data-tab="kelulusan">Sertifikat &amp; Kelulusan</button>
+          <button class="tab-a" data-tab="panduan">Panduan</button>
+        </div>
+        <div class="menu-admin-actions">
+          <button class="btn btn-hijau btn-kecil" id="btn-csv">Unduh Excel (.xls)</button>
+          <button class="btn btn-kuning btn-kecil" id="btn-backup-drive">Backup Drive</button>
+          <button class="btn btn-abu btn-kecil" id="btn-hapus-massal">Bersihkan</button>
+        </div>
+      </div>
+
+      <!-- REVISI: PERANKINGAN NILAI PRE-TEST (TERTINGGI KE TERENDAH) -->
+      <div class="panel hidden" id="panel-ranking-pretest" style="margin:16px 0">
+        <div class="panel-kepala" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0;font-size:15.5px">Perankingan Nilai Pre-Test</h3>
+            <p style="margin:2px 0 0;font-size:12.5px;color:var(--abu)" id="rank-subtitle">Diurutkan dari nilai teratas ke terendah (batas lulus 65%).</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-rank-sort aktif" id="btn-rank-teratas">&uarr; Nilai Teratas</button>
+            <button type="button" class="btn-rank-sort" id="btn-rank-terendah">&darr; Nilai Terendah</button>
+          </div>
+        </div>
+        <div class="tabel-wrap" style="box-shadow:none;border-top:1px solid var(--garis)">
+          <table>
+            <thead>
+              <tr><th>Peringkat</th><th>Kode</th><th>Nama Pendaftar</th><th>Tanggal Daftar</th><th>Instansi</th><th>Jalur</th><th>Skor Pre-Test (%)</th><th>Status</th></tr>
+            </thead>
+            <tbody id="isi-ranking-pretest"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-tabel-admin">
+        <div class="alat">
+          <input type="search" id="cari" placeholder="Cari nama, kode, instansi, no. surat...">
+          <select id="f-status"></select>
+          <select id="f-tipe"><option value="">Semua jalur</option><option value="mandiri">Mandiri</option><option value="mbkm">MBKM</option></select>
+          <input type="date" id="f-tanggal" title="Filter berdasarkan tanggal pendaftaran" aria-label="Filter tanggal pendaftaran">
+          <select id="f-urut-tgl" title="Urutkan berdasarkan tanggal pendaftaran" aria-label="Urutkan tanggal pendaftaran">
+            <option value="terbaru">Tgl Daftar: Terbaru</option>
+            <option value="terlama">Tgl Daftar: Terlama</option>
+          </select>
+        </div>
+
+        <div class="tabel-wrap">
+          <table>
+            <thead><tr><th>Kode</th><th>Nama</th><th>Tanggal Daftar</th><th>Instansi</th><th>Jalur</th><th>Nilai &amp; Waktu Pre-Test</th><th>Status</th></tr></thead>
+            <tbody id="isi-tabel"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-kelulusan-admin" class="hidden">
+        <div class="panel">
+          <div class="panel-kepala">
+            <h2>Unggah Sertifikat, Penilaian &amp; Surat Selesai Magang</h2>
+            <p>Sertifikat dan Surat Keterangan Selesai wajib format <b>PDF (.pdf)</b>. Setiap peserta memperoleh 1 nomor surat tersendiri.</p>
+          </div>
+          <div class="panel-isi">
+            <div id="kelulusan-galat" class="alert alert-err hidden"></div>
+            <div id="kelulusan-sukses" class="alert alert-ok hidden"></div>
+            <form id="form-kelulusan" novalidate>
+              <div class="field">
+                <label>Pilih Peserta Magang <em>*</em></label>
+                <select id="k-kode" required></select>
+              </div>
+              <div class="upload-grid-admin">
+                <div class="upload-card-admin">
+                  <div class="upload-card-title">Sertifikat Magang <span class="upload-tag-pdf">PDF</span></div>
+                  <p class="upload-card-desc">Unggah bukti sertifikat peserta (maks. 10 MB).</p>
+                  <input type="file" id="k-sertifikat" accept=".pdf,application/pdf">
+                </div>
+                <div class="upload-card-admin">
+                  <div class="upload-card-title">Penilaian Magang <span class="upload-tag-opt">PDF / Gambar</span></div>
+                  <p class="upload-card-desc">Format PDF, JPG, atau PNG (maks. 10 MB).</p>
+                  <input type="file" id="k-penilaian" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div class="upload-card-admin">
+                  <div class="upload-card-title">Surat Keterangan Selesai <span class="upload-tag-pdf">PDF</span></div>
+                  <p class="upload-card-desc">1 nomor surat otomatis diterbitkan per peserta.</p>
+                  <input type="file" id="k-sks" accept=".pdf,application/pdf">
+                </div>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label class="cek-selesai-label">
+                  <input type="checkbox" id="k-set-selesai" checked>
+                  <span>Otomatis ubah status menjadi <b>Selesai Magang</b> dan terbitkan nomor surat peserta</span>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-hijau" id="k-simpan">Unggah Dokumen Kelulusan</button>
+            </form>
+
+            <h3 class="sub" style="margin-top:26px">Daftar Dokumen Kelulusan &amp; Nomor Surat Selesai Magang</h3>
+            <div class="tabel-wrap" style="box-shadow:none;border:1px solid var(--garis)">
+              <table>
+                <thead><tr><th>Kode</th><th>Nama Peserta</th><th>No. Surat Selesai</th><th>Status</th><th>Dokumen Kelulusan</th></tr></thead>
+                <tbody id="tabel-kelulusan"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-panduan-admin" class="hidden">
+        <div class="panel">
+          <div class="panel-kepala" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <h2>Panduan Penggunaan Panel Admin Magang DPMPTSP</h2>
+              <p>Alur pengelolaan data pendaftar, penilaian Pre-Test (batas 65%), verifikasi status, serta unggah sertifikat &amp; surat selesai magang.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-kuning btn-kecil" href="assets/panduan-admin-magang.pdf" target="_blank" rel="noopener">Buka PDF di Tab Baru</a>
+              <a class="btn btn-hijau btn-kecil" href="assets/panduan-admin-magang.pdf" download="Panduan-Panel-Admin-Magang-DPMPTSP.pdf">Unduh Panduan (PDF)</a>
+            </div>
+          </div>
+          <div class="panel-isi">
+            <div class="fc-grid" style="margin-bottom:22px">
+              <div class="fc-step">
+                <span class="fc-badge">1</span>
+                <h4>Pantau Statistik &amp; Kotak Masuk</h4>
+                <p>Cek ringkasan jumlah pendaftar di kartu atas. Tab <b>Kotak Masuk</b> menampilkan pendaftar baru atau balasan perbaikan yang belum dibaca.</p>
+              </div>
+              <div class="fc-step">
+                <span class="fc-badge">2</span>
+                <h4>Cek Nilai Pre-Test (Batas 65%)</h4>
+                <p>Nilai <b>&ge; 65%</b> masuk status <b>Menunggu Verifikasi (Ditinjau Admin)</b>. Nilai <b>&lt; 65%</b> otomatis ditetapkan <b>Ditolak</b> oleh sistem.</p>
+              </div>
+              <div class="fc-step">
+                <span class="fc-badge">3</span>
+                <h4>Detail Pendaftar &amp; Keputusan</h4>
+                <p>Klik baris peserta pada tabel untuk membuka modal detail, memeriksa dokumen, mengirim pesan/minta perbaikan, atau mengubah status.</p>
+              </div>
+              <div class="fc-step fc-lolos">
+                <span class="fc-badge">4</span>
+                <h4>Sertifikat, Penilaian &amp; Rekap</h4>
+                <p>Unggah <b>Sertifikat (PDF)</b>, <b>Penilaian</b>, &amp; <b>Surat Selesai (PDF)</b> (1 nomor per anak), lalu ekspor rekap lewat <b>Unduh Excel (.xls)</b> atau <b>Backup ke Drive</b>.</p>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+              <h3 class="sub" style="margin:0;border:0;padding:0">Pratinjau Dokumen Panduan Visual (PDF)</h3>
+              <small style="color:var(--abu)">Slide panduan resmi petugas pengelola magang DPMPTSP Kabupaten Banyumas</small>
+            </div>
+            <div style="width:100%;height:72vh;min-height:480px;border:1.5px solid var(--garis);border-radius:12px;overflow:hidden;background:#F3EEEE">
+              <iframe src="assets/panduan-admin-magang.pdf" title="Panduan Panel Admin Magang DPMPTSP" style="width:100%;height:100%;border:0"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-isi">
+    <div class="modal-kepala"><h3 id="m-judul">Detail</h3><button class="tutup" id="m-tutup">&times;</button></div>
+    <div class="modal-badan" id="m-badan"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal-dokumen" style="z-index:120">
+  <div class="modal-isi" style="width:min(960px,100%)">
+    <div class="modal-kepala">
+      <h3 id="md-judul">Pratinjau Dokumen</h3>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="button" id="md-unduh-btn" class="btn btn-hijau btn-kecil">Unduh File</button>
+        <a id="md-tab-baru" href="#" target="_blank" rel="noopener" class="btn btn-kuning btn-kecil">Buka di Tab Baru</a>
+        <button class="tutup" id="md-tutup" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+    <div class="modal-badan" id="md-badan" style="padding:16px;background:#F3EEEE">
+      <div id="md-viewer" style="width:100%;height:74vh;background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal-backup" style="z-index:115">
+  <div class="modal-isi" style="width:min(680px,100%)">
+    <div class="modal-kepala">
+      <h3>Backup Data Pendaftar ke Google Drive</h3>
+      <button class="tutup" id="mb-tutup" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-badan">
+      <div id="mb-status" class="alert alert-info"></div>
+      <div id="mb-galat" class="alert alert-err hidden"></div>
+      <div id="mb-sukses" class="alert alert-ok hidden"></div>
+
+      <div class="field">
+        <label>Format File Backup</label>
+        <select id="mb-format">
+          <option value="xls">Rekap Tabel Excel (.xls) — Memuat Nilai &amp; Rincian Kategori Pre-Test + No. Surat Selesai</option>
+          <option value="json">Arsip Lengkap JSON (.json)</option>
+          <option value="both">Keduanya (.xls + .json)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Link Folder Google Drive Tujuan</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="mb-folder-url" placeholder="https://drive.google.com/drive/folders/..." style="flex:1;min-width:220px">
+          <button type="button" class="btn btn-abu btn-kecil" id="mb-simpan-folder">Simpan Link</button>
+        </div>
+      </div>
+
+      <div class="admin-upload-box" style="margin-top:14px">
+        <b style="font-size:14px;color:var(--merah);display:block;margin-bottom:6px">Pilih Metode Backup:</b>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-hijau btn-kecil" id="mb-unduh-buka">Siapkan File &amp; Buka Google Drive</button>
+          <button type="button" class="btn btn-merah btn-kecil" id="mb-kirim-otomatis">Kirim Otomatis ke Drive (Apps Script)</button>
+        </div>
+      </div>
+
+      <details style="margin-top:14px;font-size:13px;color:var(--abu)">
+        <summary style="cursor:pointer;font-weight:700;color:var(--merah)">Pengaturan Backup Otomatis 1-Klik ke Google Drive (Opsional)</summary>
+        <div style="margin-top:10px;padding:12px;background:#FAF6F6;border-radius:10px;border:1px solid var(--garis)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="mb-script-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:220px">
+            <button type="button" class="btn btn-abu btn-kecil" id="mb-simpan-script">Simpan URL Script</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
